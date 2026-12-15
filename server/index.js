@@ -19,7 +19,6 @@ const connectionString = `mongodb+srv://${process.env.MONGO_USERNAME}:${process.
 mongoose.connect(connectionString);
 
 
-
 app.post('/manageProduct', async(req,res) => {
     try{
         const id = req.body.id;
@@ -52,10 +51,17 @@ app.post('/manageProduct', async(req,res) => {
 
 
 app.post('/registerUser', async(req, res) => {
-    try{
+    try {
         const email = req.body.email;
         const name = req.body.name;
         const password = req.body.password;
+
+        const existingUser = await userModel.findOne({ email: email });
+
+        if (existingUser) {
+            return res.status(400).json({ error: "Email already registered" });
+        }
+
         const hashedpassword = await bcrypt.hash(password, 10);
 
         const user = new userModel({
@@ -65,9 +71,14 @@ app.post('/registerUser', async(req, res) => {
         });
 
         await user.save();
-        res.send({user: user, msg:'Registered Successfully..'});
 
-    } catch(error){
+        res.status(201).send({
+            user: user,
+            msg: 'Registered Successfully..'
+        });
+
+    } catch(error) {
+        console.log("Registration error:", error);
         res.status(500).json({error: error.message});
     }
 });
