@@ -14,7 +14,7 @@ export const addOrder = createAsyncThunk(
     "orders/addOrder",
     async (orderData) => {
         const response = await axios.post(
-            "http://localhost:3001/placeOrder",
+            `${process.env.REACT_APP_API_URL}/placeOrder`,
             {
                 customerName: orderData.customerName,
                 email: orderData.email,
@@ -33,7 +33,7 @@ export const getOrders = createAsyncThunk(
     "orders/getOrders",
     async () => {
         const response = await axios.get(
-            "http://localhost:3001/getOrders"
+            `${process.env.REACT_APP_API_URL}/getOrders`
         );
 
         return response.data.orders;
@@ -45,7 +45,7 @@ export const updateOrder = createAsyncThunk(
     "orders/updateOrder",
     async ({ id, status }) => {
         const response = await axios.put(
-            `http://localhost:3001/updateOrder/${id}`,
+            `${process.env.REACT_APP_API_URL}/updateOrder/${id}`,
             { status }
         );
 
@@ -58,7 +58,7 @@ export const deleteOrder = createAsyncThunk(
     "orders/deleteOrder",
     async (id) => {
         await axios.delete(
-            `http://localhost:3001/deleteOrder/${id}`
+            `${process.env.REACT_APP_API_URL}/deleteOrder/${id}`
         );
 
         return id;

@@ -5,6 +5,7 @@ import axios from 'axios';
 
 const initialState = {
     value: vinylData,
+    databaseProducts: [],
     isLoading: false,
     isSuccess: false,
     isError: false,
@@ -16,7 +17,7 @@ export const addToCart = createAsyncThunk(
     'vinyls/addToCart',
     async ({ email, product, quantity }) => {
         const response = await axios.post(
-            'http://localhost:3001/addToCart',
+            'http://localhost:3002/addToCart',
             {
                 email: email,
                 productId: product.id,
@@ -36,7 +37,7 @@ export const getCart = createAsyncThunk(
     'vinyls/getCart',
     async (email) => {
         const response = await axios.get(
-            `http://localhost:3001/getCart/${encodeURIComponent(email)}`
+            `http://localhost:3002/getCart/${encodeURIComponent(email)}`
         );
 
         return response.data.cart;
@@ -48,7 +49,7 @@ export const clearDatabaseCart = createAsyncThunk(
     'vinyls/clearDatabaseCart',
     async (email) => {
         const response = await axios.delete(
-            `http://localhost:3001/clearCart/${encodeURIComponent(email)}`
+            `http://localhost:3002/clearCart/${encodeURIComponent(email)}`
         );
 
         return response.data;
@@ -60,7 +61,7 @@ export const newProduct = createAsyncThunk(
     'vinyls/manageProduct',
     async (vinylData) => {
         const response = await axios.post(
-            'http://localhost:3001/manageProduct',
+            'http://localhost:3002/manageProduct',
             {
                 id: vinylData.id,
                 title: vinylData.title,
@@ -82,7 +83,7 @@ export const updateProduct = createAsyncThunk(
     'vinyls/updateProduct',
     async (vinylData) => {
         const response = await axios.put(
-            `http://localhost:3001/updateProduct/${vinylData.id}`,
+            `http://localhost:3002/updateProduct/${vinylData.id}`,
             {
                 title: vinylData.title,
                 price: vinylData.price,
@@ -103,10 +104,19 @@ export const deleteProduct = createAsyncThunk(
     'vinyls/deleteProduct',
     async (id) => {
         await axios.delete(
-            `http://localhost:3001/deleteProduct/${id}`
+            `http://localhost:3002/deleteProduct/${id}`
         );
 
         return id;
+    }
+);
+
+// Get MongoDB Products
+export const getProducts = createAsyncThunk(
+    'vinyls/getProducts',
+    async () => {
+        const response = await axios.get('http://localhost:3002/getProducts');
+        return response.data.products;
     }
 );
 
@@ -133,7 +143,7 @@ export const ProductSlice = createSlice({
             .addCase(newProduct.fulfilled, (state, action) => {
                 state.isLoading = false;
                 state.isSuccess = true;
-                state.value.push(action.payload);
+                state.databaseProducts.push(action.payload);
             })
 
             .addCase(newProduct.rejected, (state) => {
@@ -142,19 +152,23 @@ export const ProductSlice = createSlice({
             })
 
             .addCase(updateProduct.fulfilled, (state, action) => {
-                const index = state.value.findIndex(
-                    (item) => item.id === action.payload.id
+                const index = state.databaseProducts.findIndex(
+                    (item) => String(item.id) === String(action.payload.id)
                 );
 
                 if (index !== -1) {
-                    state.value[index] = action.payload;
+                    state.databaseProducts[index] = action.payload;
                 }
             })
 
             .addCase(deleteProduct.fulfilled, (state, action) => {
-                state.value = state.value.filter(
+                state.databaseProducts = state.databaseProducts.filter(
                     (product) => String(product.id) !== String(action.payload)
                 );
+            })
+
+            .addCase(getProducts.fulfilled, (state, action) => {
+                state.databaseProducts = action.payload || [];
             })
 
             .addCase(addToCart.fulfilled, (state, action) => {
@@ -167,7 +181,7 @@ export const ProductSlice = createSlice({
 
             .addCase(clearDatabaseCart.fulfilled, (state) => {
                 state.cart = [];
-            });
+            })
     }
 });
 

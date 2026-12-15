@@ -7,15 +7,17 @@ import bcrypt from 'bcrypt';
 import OrderModel from "./Model/orderModel.js";
 import cartModel from './Model/cartModel.js';
 
+import dotenv from "dotenv";
+dotenv.config();
+
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-const connectionString = "mongodb+srv://ilusmkanao_db_user:admin@project.r346vol.mongodb.net/fullStck?retryWrites=true&w=majority&appName=Cluster0";
+const connectionString = `mongodb+srv://${process.env.MONGO_USERNAME}:${process.env.MONGO_PASSWORD}@${process.env.MONGO_CLUSTER}/${process.env.MONGO_DATABASE}?retryWrites=true&w=majority&appName=Cluster0`;
 
-mongoose.connect(connectionString, {
+mongoose.connect(connectionString);
 
-})
 
 
 app.post('/manageProduct', async(req,res) => {
@@ -300,20 +302,23 @@ app.put("/updateProduct/:id", async (req, res) => {
         const product = await productModel.findOneAndUpdate(
             { id: req.params.id },
             {
-                title: req.body.title,
-                price: req.body.price,
-                images: req.body.images,
-                genre: req.body.genre,
-                format: req.body.format,
-                releaseDate: req.body.releaseDate,
-                limitedEdition: req.body.limitedEdition
+                $set: {
+                    title: req.body.title,
+                    price: req.body.price,
+                    images: req.body.images,
+                    genre: req.body.genre,
+                    format: req.body.format,
+                    releaseDate: req.body.releaseDate,
+                    limitedEdition: req.body.limitedEdition
+                }
             },
-            { new: true, runValidators: true }
+            {
+                new: true,
+                upsert: true,
+                runValidators: true,
+                setDefaultsOnInsert: true
+            }
         );
-
-        if (!product) {
-            return res.status(404).json({ error: "Product not found" });
-        }
 
         res.send({ product: product, msg: "Updated." });
 
@@ -321,6 +326,7 @@ app.put("/updateProduct/:id", async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
+
 
 
 // Delete Product
@@ -342,7 +348,24 @@ app.delete("/deleteProduct/:id", async (req, res) => {
 });
 
 
+app.get('/getProducts', async(req, res) => {
+    try {
+        const products = await productModel.find();
 
-app.listen(3001, () => {
-    console.log('You are connected');
+        res.send({
+            products: products
+        });
+
+    } catch(error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+});
+
+
+const port = process.env.PORT || 3001;
+
+app.listen(port, () => {
+    console.log(`You are connected at port: ${port}`);
 });

@@ -17,7 +17,7 @@ export const registerUser = createAsyncThunk(
     async (postUser) => {
         try {
             const response = await axios.post(
-                "http://localhost:3001/registerUser",
+                `${process.env.REACT_APP_API_URL}/registerUser`,
                 {
                     email: postUser.email,
                     name: postUser.name,
@@ -41,7 +41,7 @@ export const loginUser = createAsyncThunk(
     async (loginData) => {
         try {
             const response = await axios.post(
-                "http://localhost:3001/login",
+                `${process.env.REACT_APP_API_URL}/login`,
                 {
                     email: loginData.email,
                     password: loginData.password
@@ -60,7 +60,7 @@ export const loginUser = createAsyncThunk(
 
 // Logout
 export const logout = createAsyncThunk("/users/logout", async () => {
-    await axios.post("http://localhost:3001/logout");
+    await axios.post(`${process.env.REACT_APP_API_URL}/logout`);
 });
 
 // Get Customers
@@ -69,7 +69,7 @@ export const getUsers = createAsyncThunk(
     async () => {
         try {
             const response = await axios.get(
-                "http://localhost:3001/getUsers"
+                `${process.env.REACT_APP_API_URL}/getUsers`
             );
 
             return response.data.users;
@@ -87,7 +87,7 @@ export const updateUserProfile = createAsyncThunk(
     async (userData) => {
         try {
             const response = await axios.put(
-                `http://localhost:3001/updateUser/${userData.email}`,
+                `${process.env.REACT_APP_API_URL}/updateUser/${userData.email}`,
                 {
                     name: userData.name
                 }

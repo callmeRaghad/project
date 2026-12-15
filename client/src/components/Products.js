@@ -1,4 +1,5 @@
 
+import { useEffect } from "react";
 import { Container, Row, Col, Button } from "reactstrap";
 import { useSelector, useDispatch } from "react-redux";
 import wicked from '../images/wicked.jpg';
@@ -7,19 +8,29 @@ import obsession from '../images/obsession.webp';
 import twilight from '../images/twilight.jpg';
 import re from '../images/residentevil.webp';
 import callme from '../images/callmebyurname.jpeg';
-import { addToCart } from "../Feature/ProductSlice";
+import { addToCart, getProducts } from "../Feature/ProductSlice";
 
 const Products = () => {
     const user = useSelector((state) => state.users.user);
-    const productList = useSelector((state) => state.vinyls.value);
+    const productList = useSelector((state) => state.vinyls.value) || [];
+    const mongoProducts = useSelector((state) => state.vinyls.databaseProducts) || [];
     const dispatch = useDispatch();
 
-    const handleAddToCart = (product) => {
-        if (!user || !user.email) {
-            alert("Please login to add products to your cart.");
-            return;
-        }
+    useEffect(() => {
+        dispatch(getProducts());
+    }, [dispatch]);
 
+    const allProducts = [...productList, ...mongoProducts];
+
+    const vinylProducts = allProducts.filter(
+        (product) => product.genre !== "Soundtrack"
+    );
+
+    const soundtrackProducts = allProducts.filter(
+        (product) => product.genre === "Soundtrack"
+    );
+
+    const handleAddToCart = (product) => {
         const cartData = {
             email: user.email,
             product: product,
@@ -35,12 +46,9 @@ const Products = () => {
             <h2 className="shopping-title">Vinyl Collection</h2>
 
             <Row>
-                {productList.map((product) => (
-
+                {vinylProducts.map((product) => (
                     <Col md={4} sm={6} xs={12} key={product.id} className="mb-4">
-
                         <div className="product-card">
-
                             <img
                                 src={product.images}
                                 className="product-img"
@@ -52,7 +60,6 @@ const Products = () => {
                             <p className="product-price">{product.price} OMR</p>
 
                             <div className="product-actions">
-
                                 <input
                                     type="number"
                                     min="1"
@@ -67,10 +74,8 @@ const Products = () => {
                                 >
                                     Add to Cart
                                 </Button>
-
                             </div>
                         </div>
-
                     </Col>
                 ))}
             </Row>
@@ -88,191 +93,78 @@ const Products = () => {
             <h2 className="shopping-title">Vinyl SoundTrack</h2>
 
             <Row>
+                {[
+                    { id: "wicked", title: "Wicked - SoundTrack", price: 23, images: wicked },
+                    { id: "The Hunger Game", title: "The Hunger Game - SoundTrack", price: 24, images: olivia },
+                    { id: "obsession", title: "Obsession - SoundTrack", price: 21, images: obsession },
+                    { id: "twilight", title: "Twilight - SoundTrack", price: 20, images: twilight },
+                    { id: "re", title: "Resident Evil - SoundTrack", price: 20, images: re },
+                    { id: "cbyn", title: "Call Me By Your Name - SoundTrack", price: 21.5, images: callme }
+                ].map((product) => (
+                    <Col md={4} sm={6} xs={12} key={product.id} className="mb-4">
+                        <div className="product-card">
+                            <img
+                                src={product.images}
+                                className="product-img"
+                                alt={product.title}
+                            />
 
-                <Col md={4} sm={6} xs={12} className="mb-4">
-                    <div className="product-card">
+                            <h5 className="product-title">{product.title}</h5>
 
-                        <img src={wicked} className="product-img" alt="Wicked" />
+                            <p className="product-price">{product.price} OMR</p>
 
-                        <h5 className="product-title">Wicked - SoundTrack</h5>
+                            <div className="product-actions">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    defaultValue="1"
+                                    className="qty_input"
+                                />
 
-                        <p className="product-price">23 OMR</p>
-
-                        <div className="product-actions">
-
-                            <input type="number" min="1" defaultValue="1" className="qty_input" />
-
-                            <Button
-                                color="success"
-                                className="ms-2"
-                                onClick={() => handleAddToCart({
-                                    id: "wicked",
-                                    title: "Wicked - SoundTrack",
-                                    price: 23,
-                                    images: wicked
-                                })}
-                            >
-                                Add to Cart
-                            </Button>
-
+                                <Button
+                                    color="success"
+                                    className="ms-2"
+                                    onClick={() => handleAddToCart(product)}
+                                >
+                                    Add to Cart
+                                </Button>
+                            </div>
                         </div>
-                    </div>
-                </Col>
+                    </Col>
+                ))}
 
-                <Col md={4} sm={6} xs={12} className="mb-4">
-                    <div className="product-card">
+                {soundtrackProducts.map((product) => (
+                    <Col md={4} sm={6} xs={12} key={product.id} className="mb-4">
+                        <div className="product-card">
+                            <img
+                                src={product.images}
+                                className="product-img"
+                                alt={product.title}
+                            />
 
-                        <img src={olivia} className="product-img" alt="The Hunger Games" />
+                            <h5 className="product-title">{product.title}</h5>
 
-                        <h5 className="product-title">The Hunger Game - SoundTrack</h5>
+                            <p className="product-price">{product.price} OMR</p>
 
-                        <p className="product-price">24 OMR</p>
+                            <div className="product-actions">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    defaultValue="1"
+                                    className="qty_input"
+                                />
 
-                        <div className="product-actions">
-
-                            <input type="number" min="1" defaultValue="1" className="qty_input" />
-
-                            <Button
-                                color="success"
-                                className="ms-2"
-                                onClick={() => handleAddToCart({
-                                    id: "The Hunger Game",
-                                    title: "The Hunger Game - SoundTrack",
-                                    price: 24,
-                                    images: olivia
-                                })}
-                            >
-                                Add to Cart
-                            </Button>
-
+                                <Button
+                                    color="success"
+                                    className="ms-2"
+                                    onClick={() => handleAddToCart(product)}
+                                >
+                                    Add to Cart
+                                </Button>
+                            </div>
                         </div>
-                    </div>
-                </Col>
-
-                <Col md={4} sm={6} xs={12} className="mb-4">
-                    <div className="product-card">
-
-                        <img src={obsession} className="product-img" alt="Obsession" />
-
-                        <h5 className="product-title">Obsession - SoundTrack</h5>
-
-                        <p className="product-price">21 OMR</p>
-
-                        <div className="product-actions">
-
-                            <input type="number" min="1" defaultValue="1" className="qty_input" />
-
-                            <Button
-                                color="success"
-                                className="ms-2"
-                                onClick={() => handleAddToCart({
-                                    id: "obsession",
-                                    title: "Obsession - SoundTrack",
-                                    price: 21,
-                                    images: obsession
-                                })}
-                            >
-                                Add to Cart
-                            </Button>
-
-                        </div>
-                    </div>
-                </Col>
-
-            </Row>
-
-            <Row>
-
-                <Col md={4} sm={6} xs={12} className="mb-4">
-                    <div className="product-card">
-
-                        <img src={twilight} className="product-img" alt="Twilight" />
-
-                        <h5 className="product-title">Twilight - SoundTrack</h5>
-
-                        <p className="product-price">20 OMR</p>
-
-                        <div className="product-actions">
-
-                            <input type="number" min="1" defaultValue="1" className="qty_input" />
-
-                            <Button
-                                color="success"
-                                className="ms-2"
-                                onClick={() => handleAddToCart({
-                                    id: "twilight",
-                                    title: "Twilight - SoundTrack",
-                                    price: 20,
-                                    images: twilight
-                                })}
-                            >
-                                Add to Cart
-                            </Button>
-
-                        </div>
-                    </div>
-                </Col>
-
-                <Col md={4} sm={6} xs={12} className="mb-4">
-                    <div className="product-card">
-
-                        <img src={re} className="product-img" alt="Resident Evil" />
-
-                        <h5 className="product-title">Resident Evil - SoundTrack</h5>
-
-                        <p className="product-price">20 OMR</p>
-
-                        <div className="product-actions">
-
-                            <input type="number" min="1" defaultValue="1" className="qty_input" />
-
-                            <Button
-                                color="success"
-                                className="ms-2"
-                                onClick={() => handleAddToCart({
-                                    id: "re",
-                                    title: "Resident Evil - SoundTrack",
-                                    price: 20,
-                                    images: re
-                                })}
-                            >
-                                Add to Cart
-                            </Button>
-
-                        </div>
-                    </div>
-                </Col>
-
-                <Col md={4} sm={6} xs={12} className="mb-4">
-                    <div className="product-card">
-
-                        <img src={callme} className="product-img" alt="Call Me By Your Name" />
-
-                        <h5 className="product-title">Call Me By Your Name - SoundTrack</h5>
-
-                        <p className="product-price">21.5 OMR</p>
-
-                        <div className="product-actions">
-
-                            <input type="number" min="1" defaultValue="1" className="qty_input" />
-
-                            <Button
-                                color="success"
-                                className="ms-2"
-                                onClick={() => handleAddToCart({
-                                    id: "cbyn",
-                                    title: "Call Me By Your Name - SoundTrack",
-                                    price: 21.5,
-                                    images: callme
-                                })}
-                            >
-                                Add to Cart
-                            </Button>
-
-                        </div>
-                    </div>
-                </Col>
-
+                    </Col>
+                ))}
             </Row>
 
             <Row>

@@ -5,17 +5,21 @@ import {
   Row,
   Col,
 } from "reactstrap";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { productSchemaValidation } from "../Validation/ProductSchema";
 import { useSelector, useDispatch } from "react-redux";
-import { updateProduct } from "../Feature/ProductSlice";
+import { updateProduct, getProducts } from "../Feature/ProductSlice";
 import { useParams, useNavigate } from "react-router-dom";
 
 const UpdateProduct = () => {
 
-  const productList = useSelector((state) => state.vinyls.value);
+  const productList = useSelector((state) => [
+    ...(state.vinyls.value || []),
+    ...(state.vinyls.databaseProducts || [])
+  ]);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { prod_id } = useParams();
@@ -28,29 +32,45 @@ const UpdateProduct = () => {
 
   const productToUpdate = findProductById(prod_id);
 
-  const [id, setId] = useState(productToUpdate?.id || "");
-  const [title, setTitle] = useState(productToUpdate?.title || "");
-  const [price, setPrice] = useState(productToUpdate?.price || "");
-  const [images, setImages] = useState(productToUpdate?.images || "");
-  const [genre, setGenre] = useState(productToUpdate?.genre || "");
-  const [format, setFormat] = useState(productToUpdate?.format || "");
-  const [releaseDate, setReleaseDate] = useState(
-    productToUpdate?.releaseDate
-      ? new Date(productToUpdate.releaseDate).toISOString().slice(0, 10)
-      : ""
-  );
-  const [limitedEdition, setLimitedEdition] = useState(
-    productToUpdate?.limitedEdition || false
-  );
+  const [id, setId] = useState("");
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [images, setImages] = useState("");
+  const [genre, setGenre] = useState("");
+  const [format, setFormat] = useState("");
+  const [releaseDate, setReleaseDate] = useState("");
+  const [limitedEdition, setLimitedEdition] = useState(false);
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(productSchemaValidation),
-    defaultValues: productToUpdate || {},
   });
+
+  useEffect(() => {
+    dispatch(getProducts());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (productToUpdate) {
+      setId(productToUpdate.id || "");
+      setTitle(productToUpdate.title || "");
+      setPrice(productToUpdate.price || "");
+      setImages(productToUpdate.images || "");
+      setGenre(productToUpdate.genre || "");
+      setFormat(productToUpdate.format || "");
+      setReleaseDate(
+        productToUpdate.releaseDate
+          ? new Date(productToUpdate.releaseDate).toISOString().slice(0, 10)
+          : ""
+      );
+      setLimitedEdition(productToUpdate.limitedEdition || false);
+      reset(productToUpdate);
+    }
+  }, [productToUpdate, reset]);
 
   const handleUpdate = async (data) => {
     const updatedVinyl = {
@@ -158,7 +178,7 @@ const UpdateProduct = () => {
                   <option value="Pop">Pop</option>
                   <option value="Rock">Rock</option>
                   <option value="Soundtrack">Soundtrack</option>
-                  <option value="Indie">Indie</option>
+                  <option value="Alt-R&B">Alt-R&B</option>
                 </select>
                 <small className="text-danger">
                   {errors.genre?.message}
@@ -231,11 +251,11 @@ const UpdateProduct = () => {
 
               <div>
                 <input
-                type="text"
-                placeholder="Image URL..."
-                value={images}
-                {...register("images", {
-                  onChange: (e) => setImages(e.target.value),
+                  type="text"
+                  placeholder="Image URL..."
+                  value={images}
+                  {...register("images", {
+                    onChange: (e) => setImages(e.target.value),
                   })}
                 />
                 <small className="text-danger">
