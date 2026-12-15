@@ -112,8 +112,7 @@ const UserSlice = createSlice({
                 state.isLoading = true;
             })
             .addCase(registerUser.fulfilled, (state, action) => {
-                state.isLoading = false;
-                state.isSuccess = true;
+                state.isLoading = true;
             })
             .addCase(registerUser.rejected, (state) => {
                 state.isLoading = false;

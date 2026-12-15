@@ -1,10 +1,11 @@
+
 import mongoose from "mongoose";
 
 const userSchema = mongoose.Schema({
-    email : {
+    email: {
         type: String,
         required: true,
-        uniqued: true
+        unique: true
     },
     name: {
         type: String,
@@ -14,7 +15,7 @@ const userSchema = mongoose.Schema({
         type: String,
         required: true
     }
-})
+});
 
 const userModel = mongoose.model('usersInfos', userSchema);
 export default userModel;
